@@ -566,7 +566,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.2.6 updated on 27-Nov-2026 03:00 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.3.1 updated on 03-Dec-2026 03:30 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -915,6 +915,7 @@
             "From": "سے",
             "To": "تک",
             "Minimum Pension": "کم از کم پنشن",
+            "Minimum": "کم از کم",
             "Self": "ذاتی",
             "Family": "فیملی",
             "Total Calculation Log:": "کل کیلکولیشن لاگ:",
@@ -2303,11 +2304,12 @@
 
                     const addCells = (row, dataItem, serial, isRightSide) => {
                         const cellSerial = row.insertCell(); cellSerial.textContent = serial; cellSerial.className = 'center';
-                        if (isRightSide) cellSerial.style.borderLeft = "2px solid #000";
+                        if (isRightSide) { if (currentLang === 'ur') cellSerial.style.borderRight = "2px solid #000"; else cellSerial.style.borderLeft = "2px solid #000"; }
 
                         const cellYear = row.insertCell(); cellYear.textContent = dataItem.year; cellYear.className = 'center';
-                        const cellPerc = row.insertCell(); cellPerc.textContent = dataItem.percentage; cellPerc.className = 'center';
                         const dataSrc = isRestored ? dataItem.restored : dataItem.current;
+                        const cellPerc = row.insertCell(); cellPerc.className = 'center';
+                        if (dataSrc.isMin) { cellPerc.textContent = currentLang === 'ur' ? 'کم از کم' : 'Minimum'; cellPerc.style.fontWeight = 'bold'; cellPerc.style.whiteSpace = 'nowrap'; } else { cellPerc.textContent = dataItem.percentage; }
 
                         const cellBase = row.insertCell();
                         if (dataItem.year >= 2025 && dataSrc.increase > 0) { cellBase.textContent = formatCurrency(dataSrc.base, false, true); } else { cellBase.textContent = '-'; }
@@ -2324,7 +2326,7 @@
                         detailsTable.style.fontSize = '8pt';
                         detailsHeadRow.innerHTML = `
                             <th style="width: 4%; white-space: nowrap;">S No</th><th style="width: 6%; white-space: nowrap;">Year</th><th style="width: 6%; white-space: nowrap;">%age</th><th style="width: 11%; text-align: right; white-space: nowrap;">Base Line</th><th style="width: 11%; text-align: right; white-space: nowrap;">Increase</th><th style="width: 12%; text-align: right; white-space: nowrap;">Net</th>
-                            <th style="width: 4%; border-left: 2px solid #000; white-space: nowrap;">S No</th><th style="width: 6%; white-space: nowrap;">Year</th><th style="width: 6%; white-space: nowrap;">%age</th><th style="width: 11%; text-align: right; white-space: nowrap;">Base Line</th><th style="width: 11%; text-align: right; white-space: nowrap;">Increase</th><th style="width: 12%; text-align: right; white-space: nowrap;">Net</th>
+                            <th style="width: 4%; ${currentLang === 'ur' ? 'border-right' : 'border-left'}: 2px solid #000; white-space: nowrap;">S No</th><th style="width: 6%; white-space: nowrap;">Year</th><th style="width: 6%; white-space: nowrap;">%age</th><th style="width: 11%; text-align: right; white-space: nowrap;">Base Line</th><th style="width: 11%; text-align: right; white-space: nowrap;">Increase</th><th style="width: 12%; text-align: right; white-space: nowrap;">Net</th>
                         `;
 
                         const midPoint = Math.ceil(totalRows / 2);
@@ -2332,7 +2334,7 @@
                             const row = detailsTableBody.insertRow();
                             addCells(row, entitledData[i], i + 1, false);
                             if (i + midPoint < totalRows) { addCells(row, entitledData[i + midPoint], i + midPoint + 1, true); } else {
-                                for (let j = 0; j < 6; j++) { const cell = row.insertCell(); cell.innerHTML = '&nbsp;'; if (j === 0) cell.style.borderLeft = "2px solid #000"; }
+                                for (let j = 0; j < 6; j++) { const cell = row.insertCell(); cell.innerHTML = '&nbsp;'; if (j === 0) { if (currentLang === 'ur') cell.style.borderRight = "2px solid #000"; else cell.style.borderLeft = "2px solid #000"; } }
                             }
                         }
                     } else {
@@ -2682,7 +2684,7 @@
                 
                 detailedData.push({ year: year, percentage: percentageToDisplay, entitled: isEntitled, current: { base: currentBaseLine, increase: currentIncreaseValue, net: currentNetValue, isMin: minPensionAppliedCurrent }, restored: { base: restoredBaseLine, increase: restoredIncreaseValue, net: restoredNetValue, isMin: minPensionAppliedRestored } });
 
-                row.insertCell().textContent = year; row.insertCell().textContent = percentageToDisplay; row.insertCell().textContent = year >= 2025 ? baseLineDisplayCurrent : '-';
+                row.insertCell().textContent = year; { const pctCell = row.insertCell(); if (minPensionAppliedCurrent || minPensionAppliedRestored) { pctCell.textContent = currentLang === 'ur' ? 'کم از کم' : 'Minimum'; pctCell.classList.add('text-blue-600', 'font-bold'); } else { pctCell.textContent = percentageToDisplay; } } row.insertCell().textContent = year >= 2025 ? baseLineDisplayCurrent : '-';
                 row.insertCell().textContent = isIncreaseCalculatedCurrent ? formatCurrency(currentIncreaseValue, false, true) : '-';
                 const netCellCurrent = row.insertCell(); netCellCurrent.textContent = isNetCalculatedCurrent ? formatCurrency(currentNetValue, false, true) : '-'; if (minPensionAppliedCurrent) netCellCurrent.classList.add('text-blue-600', 'font-bold');
                 row.insertCell().textContent = year >= 2025 ? baseLineDisplayRestored : '-';
