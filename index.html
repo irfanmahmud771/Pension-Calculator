@@ -54,6 +54,7 @@
         .increase-table .header-group th { padding: 12px 4px; }
         .increase-table .sub-header th { font-weight: 500; }
         .hidden-column { display: none; }
+        .increase-table tbody td:nth-child(n+3):nth-child(-n+8) { text-align: right; padding-right: 10px; }
         
         .modal-overlay { position: fixed; z-index: 1000; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
         .modal-content { background-color: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); width: 90%; max-width: 400px; transform: scale(0.95); transition: transform 0.3s ease; }
@@ -566,7 +567,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.3.1 updated on 03-Dec-2026 03:30 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.3.5 updated on 04-Dec-2026 12:25 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -1900,7 +1901,7 @@
                 * { box-sizing: border-box; }
                 html, body { margin: 0; padding: 0; }
                 body { font-family: ${isUr ? "'Noori Nastaleeq','Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif" : "Arial, Helvetica, sans-serif"}; font-size: ${isUr ? '9pt' : '8.5pt'}; color: #000; ${isUr ? 'line-height: 1.8;' : ''} }
-                #fit { width: 194mm; margin: 0 auto; display: flex; flex-direction: column; min-height: 280mm; }
+                #fit { width: 192mm; margin: 0 auto; display: flex; flex-direction: column; min-height: 280mm; }
                 .stamp { margin-top: auto; padding-top: 6px; border-top: 1px solid #000; font-size: 8pt; text-align: center; }
                 h1 { text-align: center; font-size: 15pt; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 2px solid #000; }
                 .cols { display: flex; gap: 10px; direction: ltr; align-items: flex-start; }
@@ -1911,14 +1912,15 @@
                 .vl { text-align: ${isUr ? 'left' : 'right'}; ${isUr ? 'direction: rtl; unicode-bidi: isolate;' : ''} }
                 .ltr { direction: ltr; unicode-bidi: isolate; }
                 h2 { font-size: 11pt; text-align: center; margin: 8px 0 3px; }
-                table { width: 100%; border-collapse: collapse; direction: ${dir}; font-size: ${isUr ? '8pt' : '7.5pt'}; }
-                th, td { border: 1px solid #000; padding: 1px 3px; text-align: center; line-height: 1.35; }
+                table { width: 100%; max-width: 100%; table-layout: fixed; border-collapse: collapse; direction: ${dir}; font-size: ${isUr ? '8pt' : '7.5pt'}; }
+                tbody td:nth-child(n+3):nth-child(-n+8) { text-align: right; padding-right: 8px; direction: ltr; }
+                th, td { border: 1px solid #000; padding: 1px 2px; overflow: hidden; text-align: center; line-height: 1.35; }
                 th { background: #e5e7eb; }
                 td.font-bold { font-weight: bold; }
                 .hidden, .hidden-column { display: none !important; }
             </style></head><body><div id="fit"><h1>${esc(heading)}</h1>
                 <div class="cols"><div class="col">${leftHtml}</div><div class="col">${rightHtml}</div></div>
-                <h2>${esc(tableTitle)}</h2>${tbl.outerHTML}<div class="stamp">${isUr ? esc(stampLabel) + ' <span style="direction:ltr;unicode-bidi:isolate;display:inline-block">' + esc(stampDate) + '</span>' : esc(stampLabel + stampDate)}</div></div></body></html>`;
+                <h2>${esc(tableTitle)}</h2>${tbl.outerHTML.replace(/(<table[^>]*>)/, '$1<colgroup><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"></colgroup>')}<div class="stamp">${isUr ? esc(stampLabel) + ' <span style="direction:ltr;unicode-bidi:isolate;display:inline-block">' + esc(stampDate) + '</span>' : esc(stampLabel + stampDate)}</div></div></body></html>`;
             const frame = document.createElement('iframe');
             frame.style.cssText = 'position:fixed;right:0;bottom:0;width:794px;height:1123px;border:0;visibility:hidden;';
             document.body.appendChild(frame);
@@ -2483,8 +2485,7 @@
             const password = passwordInput.value;
             
             try {
-                const { data, error } = await supabaseClient.rpc('verify_admin_password', { input_pass: password });
-                if (error) throw error;
+                const { data } = await supabaseRetry(() => supabaseClient.rpc('verify_admin_password', { input_pass: password }));
 
                 if (data === true) {
                     passwordError.style.display = 'none';
@@ -2493,7 +2494,7 @@
                     passwordError.textContent = "Incorrect password. Please try again."; passwordError.style.display = 'block'; 
                 }
             } catch (e) {
-                 passwordError.textContent = "System error. Please try again later."; passwordError.style.display = 'block';
+                 passwordError.textContent = "Network problem. Please check your connection and try again."; passwordError.style.display = 'block';
             }
         }
 
@@ -2768,11 +2769,55 @@
             } 
         }
 
-        async function fetchLogs() { 
-            if (!isSupabaseEnabled) return; 
-            try { const { data, error } = await supabaseClient.from('logs').select('*').order('created_at', { ascending: false }).limit(100); if (error) throw error; const lc = document.getElementById('log-container'); const keepScroll = lc ? lc.scrollTop : 0; renderLog(data || []); if (lc) lc.scrollTop = keepScroll; } catch (error) { const logContainer = document.getElementById('log-container'); if(logContainer) logContainer.innerHTML = `<span class="text-red-500">Error loading log: ${error.message}</span>`; } 
+        // Network-resilient helper for mobile data: timeout + retries with back-off
+        const supabaseRetry = async (makeQuery, tries = 3, timeoutMs = 15000) => {
+            let lastErr;
+            for (let attempt = 1; attempt <= tries; attempt++) {
+                try {
+                    let timer;
+                    const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('Network timeout')), timeoutMs); });
+                    let res;
+                    try { res = await Promise.race([makeQuery(), timeout]); } finally { clearTimeout(timer); }
+                    if (res && res.error) throw res.error;
+                    return res;
+                } catch (e) {
+                    lastErr = e;
+                    if (attempt < tries) await new Promise(r => setTimeout(r, 800 * attempt));
+                }
+            }
+            throw lastErr;
+        };
+        let fetchLogsBusy = false, fetchLogsQueued = false;
+        async function fetchLogs() {
+            if (!isSupabaseEnabled) return;
+            if (fetchLogsBusy) { fetchLogsQueued = true; return; }
+            fetchLogsBusy = true;
+            const PAGE = 25, MAX = 100; const byId = new Map(); let failed = null;
+            try {
+                for (let from = 0; from < MAX; from += PAGE) {
+                    const { data } = await supabaseRetry(() => supabaseClient.from('logs').select('*').order('created_at', { ascending: false }).range(from, from + PAGE - 1));
+                    const rows = data || [];
+                    rows.forEach(r => byId.set(r.id !== undefined ? r.id : `${r.created_at}-${byId.size}`, r));
+                    if (rows.length < PAGE) break;
+                }
+            } catch (error) { failed = error; }
+            try {
+                const lc = document.getElementById('log-container'); const keepScroll = lc ? lc.scrollTop : 0;
+                const all = Array.from(byId.values()).sort((x, y) => String(y.created_at).localeCompare(String(x.created_at)));
+                if (failed && all.length === 0) {
+                    if (lc) lc.innerHTML = `<span class="text-red-500">Could not load log (${failed.message}). </span><button type="button" onclick="window.__retryLogs()" class="underline text-blue-600">Tap to retry</button>`;
+                } else {
+                    renderLog(all);
+                    if (failed && lc) lc.insertAdjacentHTML('afterbegin', `<div class="text-red-500 text-xs mb-1">Connection interrupted - showing ${all.length} logs. <button type="button" onclick="window.__retryLogs()" class="underline text-blue-600">Tap to retry</button></div>`);
+                    if (lc) lc.scrollTop = keepScroll;
+                }
+            } catch (e) { }
+            fetchLogsBusy = false;
+            if (fetchLogsQueued) { fetchLogsQueued = false; setTimeout(fetchLogs, 300); }
+            if (failed) setTimeout(() => { if (!fetchLogsBusy) fetchLogs(); }, 8000);
         }
-        
+        window.__retryLogs = () => fetchLogs();
+
         function updateArmsUI() {
             const armsSelect = document.getElementById('arms'); const selectedArm = armsSelect.value; const logoMain = document.querySelector('.logo-left'); const logoPrintLeft = document.querySelector('.print-logo-left'); const watermark = document.querySelector('.print-watermark'); const serviceNamePrint = document.getElementById('print-service-name'); const pakNoLabel = document.getElementById('lbl-pak-no'); const printPakNoLabel = document.getElementById('print-lbl-pak-no');
             let logoFile = 'logo.gif'; 
@@ -2943,7 +2988,17 @@
             await initVisitCounter(); fetchLogs();
             if (isSupabaseEnabled) {
                 let liveTimer = null; const queueLogRefresh = () => { clearTimeout(liveTimer); liveTimer = setTimeout(fetchLogs, 400); };
-                try { supabaseClient.channel('logs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, queueLogRefresh).subscribe(); } catch (e) { }
+                let liveChannel = null;
+                const subscribeLive = () => {
+                    try {
+                        if (liveChannel) { const old = liveChannel; liveChannel = null; try { supabaseClient.removeChannel(old); } catch (e) { } }
+                        const ch = supabaseClient.channel('logs-live').on('postgres_changes', { event: '*', schema: 'public', table: 'logs' }, queueLogRefresh);
+                        liveChannel = ch;
+                        ch.subscribe((status) => { if (ch !== liveChannel) return; if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') { setTimeout(() => { if (ch === liveChannel) subscribeLive(); }, 5000); } });
+                    } catch (e) { }
+                };
+                subscribeLive();
+                window.addEventListener('online', () => { subscribeLive(); fetchLogs(); });
                 setInterval(() => { const lc = document.getElementById('log-container'); if (!document.hidden && lc && lc.style.display !== 'none') fetchLogs(); }, 20000);
                 document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchLogs(); });
             } try { calculateAndDisplayAll(); } catch (e) { } checkInputEnabling();
