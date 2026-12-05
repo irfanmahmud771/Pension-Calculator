@@ -1,51 +1,40 @@
-const CACHE = "pension-app-v2";
-const ASSETS_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./logo.gif",
-  "./logo1.gif",
-  "./logo2.gif",
-  "./pmad.jpeg",
-];
+const CACHE = "pension-app-v3";
+const ASSETS = ["./", "./manifest.json", "./logo.gif", "./pmad.jpeg"];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
-    )
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  const url = new URL(req.url);
+  // Never touch database or other outside requests; let update checks go straight to the network
+  if (req.method !== "GET" || url.origin !== location.origin || url.search) return;
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        const responseClone = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, responseClone));
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(event.request);
-        if (cached) return cached;
+  const network = fetch(req).then(async (res) => {
+    if (res.ok) await (await caches.open(CACHE)).put(req, res.clone());
+    return res;
+  });
+  event.waitUntil(network.catch(() => {}));
 
-        if (event.request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-
-        throw new Error("Network error and no cache available.");
-      })
-  );
+  if (/\.(png|gif|jpe?g|json)$/.test(url.pathname)) {
+    // Images: saved copy first, refreshed in the background
+    event.respondWith(caches.match(req).then((hit) => hit || network));
+  } else {
+    // Page: network first, but use the saved copy if it takes over 3 seconds
+    event.respondWith((async () => {
+      const hit = (await caches.match(req)) || (req.mode === "navigate" ? await caches.match("./") : undefined);
+      if (!hit) return network;
+      const slow = new Promise((resolve) => setTimeout(() => resolve(hit), 3000));
+      return Promise.race([network.catch(() => hit), slow]);
+    })());
+  }
 });
