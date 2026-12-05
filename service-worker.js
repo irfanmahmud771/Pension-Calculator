@@ -1,5 +1,5 @@
-const CACHE = "pension-app-v3";
-const ASSETS = ["./", "./manifest.json", "./logo.gif", "./pmad.jpeg"];
+const CACHE = "pension-app-v4";
+const ASSETS = ["./", "./manifest.json", "./logo.gif", "./pmad.jpeg", "./tailwind.min.css"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
