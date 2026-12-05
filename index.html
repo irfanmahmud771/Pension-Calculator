@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-build-version" content="3.4.3">
+    <meta name="app-build-version" content="3.4.4">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -567,7 +567,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.4.3 updated on 06-Dec-2026 02:05 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.4.4 updated on 06-Dec-2026 02:20 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -790,7 +790,7 @@
     </div>
 
     <script type="module">
-        const APP_BUILD_VERSION = '3.4.3'; // keep equal to the app-build-version meta tag and the visible version line
+        const APP_BUILD_VERSION = '3.4.4'; // keep equal to the app-build-version meta tag and the visible version line
         (() => {
             const extractVersion = (html) => { const m = html.match(/<meta\s+name="app-build-version"\s+content="([^"]*)"/i); return m ? m[1] : null; };
             const showUpdateBanner = () => { const b = document.getElementById('update-banner'); if (b) b.classList.add('visible'); };
@@ -2841,7 +2841,7 @@
                         try {
                             const exists = await pakNoExists(pakNo);
                             if (exists) { pakDobLocked = true; setPakLock(true); pakNoInput.dataset.lockedPak = pakNo; openDobVerifyModalForPak(pakNo); } else { pakDobLocked = false; }
-                        } catch (err) { pakDobLocked = false; }
+                        } catch (err) { pakDobLocked = false; openMessageModal("Error", "Could not check whether this Pak No already exists: " + ((err && err.message) || "connection problem")); }
                     } else { pakDobLocked = false; }
                     applyPersonalFlow();
                 });
