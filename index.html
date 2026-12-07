@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-build-version" content="3.4.9">
+    <meta name="app-build-version" content="3.5.0">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -571,7 +571,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.4.9 updated on 07-Dec-2026 00:40 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.0 updated on 08-Dec-2026 00:10 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -805,7 +805,7 @@
     </div>
 
     <script type="module">
-        const APP_BUILD_VERSION = '3.4.9'; // keep equal to the app-build-version meta tag and the visible version line
+        const APP_BUILD_VERSION = '3.5.0'; // keep equal to the app-build-version meta tag and the visible version line
         (() => {
             const extractVersion = (html) => { const m = html.match(/<meta\s+name="app-build-version"\s+content="([^"]*)"/i); return m ? m[1] : null; };
             const showUpdateBanner = () => { const b = document.getElementById('update-banner'); if (b) b.classList.add('visible'); };
@@ -2747,6 +2747,7 @@
             if (printBtn) printBtn.disabled = !hasCalculationData;
             if (printRestorationBtn) printRestorationBtn.disabled = !hasCalculationData;
             if (print85YearsBtn) print85YearsBtn.disabled = !hasCalculationData;
+            { const printDetailsBtnEl = document.getElementById('print-details-btn'); if (printDetailsBtnEl) printDetailsBtnEl.disabled = !hasCalculationData; }
             if (doeInput.disabled) { doeInput.value = ''; document.getElementById('doe-display').textContent = ''; } if (sosInput.disabled) { sosInput.value = ''; document.getElementById('sos-display').textContent = ''; } if (grossPensionInput.disabled) grossPensionInput.value = ''; syncGrossPensionLink(); applyPayFieldEnabling(); if (tkAwardInput.disabled) tkAwardInput.value = 'No'; if (familyPensionInput.disabled) familyPensionInput.value = 'No';
             
             const familyPensionVal = familyPensionInput.value;
