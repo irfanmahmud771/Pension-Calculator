@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-build-version" content="3.5.1">
+    <meta name="app-build-version" content="3.5.2">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -571,7 +571,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.1 updated on 08-Dec-2026 00:30 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.2 updated on 08-Dec-2026 00:45 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -805,7 +805,7 @@
     </div>
 
     <script type="module">
-        const APP_BUILD_VERSION = '3.5.1'; // keep equal to the app-build-version meta tag and the visible version line
+        const APP_BUILD_VERSION = '3.5.2'; // keep equal to the app-build-version meta tag and the visible version line
         (() => {
             const extractVersion = (html) => { const m = html.match(/<meta\s+name="app-build-version"\s+content="([^"]*)"/i); return m ? m[1] : null; };
             const showUpdateBanner = () => { const b = document.getElementById('update-banner'); if (b) b.classList.add('visible'); };
@@ -814,18 +814,7 @@
                     const res = await fetch(location.pathname + '?_v=' + Date.now(), { cache: 'no-store' });
                     if (!res.ok) return;
                     const serverVersion = extractVersion(await res.text());
-                    if (serverVersion && serverVersion !== APP_BUILD_VERSION) {
-                        // Nothing entered yet -> load the new version automatically; otherwise ask first so no work is lost
-                        const inProgress = ['pak-no', 'name', 'dob', 'gross-pension-ppo'].some(id => { const el = document.getElementById(id); return el && el.value && el.value.trim() !== ''; });
-                        let tried = null; try { tried = sessionStorage.getItem('updTried'); } catch (e) { }
-                        if (!inProgress && tried !== serverVersion) {
-                            try { sessionStorage.setItem('updTried', serverVersion); } catch (e) { }
-                            try { if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } } catch (e) { }
-                            location.replace(location.pathname + '?v=' + encodeURIComponent(serverVersion));
-                            return;
-                        }
-                        showUpdateBanner();
-                    }
+                    if (serverVersion && serverVersion !== APP_BUILD_VERSION) showUpdateBanner();
                 } catch (e) { }
             };
             document.addEventListener('DOMContentLoaded', () => {
@@ -3067,6 +3056,7 @@
     </script>
 
     <script>
+        try { if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))); } catch (e) { }
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 if (window.location.protocol === 'blob:' || window.location.protocol === 'data:') { return; }
