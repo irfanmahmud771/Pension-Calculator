@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-build-version" content="3.5.2.1">
+    <meta name="app-build-version" content="3.5.2.3">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -571,7 +571,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.2.1 updated on 08-Dec-2026 00:40 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.2.3 updated on 08-Dec-2026 23:55 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -805,7 +805,7 @@
     </div>
 
     <script type="module">
-        const APP_BUILD_VERSION = '3.5.2.1'; // keep equal to the app-build-version meta tag and the visible version line
+        const APP_BUILD_VERSION = '3.5.2.3'; // keep equal to the app-build-version meta tag and the visible version line
         (() => {
             const extractVersion = (html) => { const m = html.match(/<meta\s+name="app-build-version"\s+content="([^"]*)"/i); return m ? m[1] : null; };
             const showUpdateBanner = () => { const b = document.getElementById('update-banner'); if (b) b.classList.add('visible'); };
@@ -2379,12 +2379,12 @@
 
                 const restorationOutputSpan = document.getElementById('restoration-date-output'); const restorationDateFormatted = restorationDate ? formatDateDisplay(restorationDate) : 'N/A'; restorationOutputSpan.textContent = restorationDateFormatted;
                 if (restorationDate) { const today2 = parseDate(getTodayDateString()); restorationOutputSpan.className = 'value'; if (restorationDate > today2) { restorationOutputSpan.classList.add('text-red-600', 'font-bold'); } else { restorationOutputSpan.classList.add('text-green-600', 'font-bold', 'flashing'); } } else { restorationOutputSpan.className = 'value text-gray-800'; }
-                const formatYearsMonthsDisplay = (fromDate, toDate) => { let totalMonths = (toDate.getUTCFullYear() - fromDate.getUTCFullYear()) * 12; totalMonths -= fromDate.getUTCMonth(); totalMonths += toDate.getUTCMonth(); if (toDate.getUTCDate() < fromDate.getUTCDate()) { totalMonths--; } if (totalMonths < 0) { return 'N/A'; } const years = Math.floor(totalMonths / 12); const months = totalMonths % 12; let yearsString = yearsText(years); let monthsString = (months < 1) ? '' : (currentLang === 'ur') ? `، ${months} ماہ` : (months === 1) ? `, 1 Month` : `, ${months} Months`; return yearsString + monthsString; };
+                const formatYearsMonthsDisplay = (fromDate, toDate, extraDays = 0) => { let totalMonths = (toDate.getUTCFullYear() - fromDate.getUTCFullYear()) * 12; totalMonths -= fromDate.getUTCMonth(); totalMonths += toDate.getUTCMonth(); if (toDate.getUTCDate() < fromDate.getUTCDate()) { totalMonths--; } if (totalMonths < 0) { return 'N/A'; } const years = Math.floor(totalMonths / 12); const months = totalMonths % 12; const parts = []; if (years > 0) parts.push(yearsText(years)); if (months > 0) parts.push((currentLang === 'ur') ? `${months} ماہ` : (months === 1) ? '1 Month' : `${months} Months`); if (extraDays > 0) parts.push((currentLang === 'ur') ? `${extraDays} دن` : (extraDays === 1) ? '1 Day' : `${extraDays} Days`); return parts.length ? parts.join((currentLang === 'ur') ? '، ' : ', ') : yearsText(0); };
                 let restorationAgeDisplay = 'N/A'; if (dobDate && restorationDate && restorationDate > dobDate) { restorationAgeDisplay = formatYearsMonthsDisplay(dobDate, restorationDate); } document.getElementById('age-at-restoration-output').textContent = restorationAgeDisplay;
                 const periodRemainingOutputSpan = document.getElementById('period-remaining-restoration-output');
                 let periodRemainingDisplay = 'N/A';
                 periodRemainingOutputSpan.className = 'value w-full md:w-1/3 text-left md:text-right whitespace-nowrap text-gray-800';
-                if (restorationDate) { const today3 = parseDate(getTodayDateString()); if (restorationDate <= today3) { periodRemainingDisplay = (currentLang === 'ur') ? 'بحال شدہ' : 'Restored'; periodRemainingOutputSpan.classList.remove('text-gray-800'); periodRemainingOutputSpan.classList.add('text-green-600', 'font-bold'); } else { periodRemainingDisplay = formatYearsMonthsDisplay(today3, restorationDate); } }
+                if (restorationDate) { const today3 = parseDate(getTodayDateString()); if (restorationDate <= today3) { periodRemainingDisplay = (currentLang === 'ur') ? 'بحال شدہ' : 'Restored'; periodRemainingOutputSpan.classList.remove('text-gray-800'); periodRemainingOutputSpan.classList.add('text-green-600', 'font-bold'); } else { let tm = (restorationDate.getUTCFullYear() - today3.getUTCFullYear()) * 12 + restorationDate.getUTCMonth() - today3.getUTCMonth(); if (restorationDate.getUTCDate() < today3.getUTCDate()) tm--; const anchor = Date.UTC(today3.getUTCFullYear(), today3.getUTCMonth() + tm, today3.getUTCDate()); const remDays = Math.round((Date.UTC(restorationDate.getUTCFullYear(), restorationDate.getUTCMonth(), restorationDate.getUTCDate()) - anchor) / 86400000); periodRemainingDisplay = formatYearsMonthsDisplay(today3, restorationDate, remDays); } }
                 periodRemainingOutputSpan.textContent = periodRemainingDisplay;
                 { const wrap = document.getElementById('restoration-progress-wrap'); if (wrap) { let pct = null; if (restorationDate && sosDate) { const todayP = parseDate(getTodayDateString()); const total = restorationDate - sosDate; if (total > 0 && restorationDate > todayP) { pct = Math.max(0, Math.min(100, ((restorationDate - todayP) / total) * 100)); } } if (pct === null) { wrap.style.display = 'none'; } else { wrap.style.display = ''; const shown = Math.round(pct * 10) / 10; document.getElementById('restoration-progress-bar').style.width = pct + '%'; document.getElementById('restoration-progress-pct').textContent = shown + '%'; document.getElementById('restoration-progress-track').setAttribute('aria-valuenow', String(Math.round(pct))); } } }
                 currentCalculatedValues.pensionCurrent = finalPensionCurrent; currentCalculatedValues.pensionRestored = finalPensionRestored; currentCalculatedValues.restorationDate = restorationDateFormatted; currentCalculatedValues.tkAllowance = tkAllowance;
