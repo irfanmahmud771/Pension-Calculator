@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="app-build-version" content="3.5.2.3">
+    <meta name="app-build-version" content="3.5.2.8">
     <meta name="theme-color" content="#2563eb">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -463,7 +463,7 @@
                         <span class="value text-gray-800" id="gross-pension-normal-output">0</span>
                     </div>
                     <div class="output-group">
-                        <span class="label">Commuted Pension</span>
+                        <span class="label" id="commuted-pension-label">Commuted Pension</span>
                         <span class="value text-gray-800" id="commuted-pension-output">0</span>
                     </div>
                      <div class="output-group">
@@ -479,7 +479,7 @@
                         <span class="value text-gray-800" id="gross-pension-output">0</span>
                     </div>
                     <div class="output-group">
-                        <span class="label">Net Pension (Before Increases)</span>
+                        <span class="label" id="net-pension-pre-label">Net Pension (Before Increases)</span>
                         <span class="value text-gray-800" id="net-pension-pre-increase-output">0</span>
                     </div>
                  </div>
@@ -571,7 +571,7 @@
         <div class="flex flex-wrap justify-between items-center mt-4" id="visit-counter-wrapper">
              <p class="text-left text-sm font-medium text-gray-600">Total Calculation Log: <span id="log-count" class="font-bold text-gray-800">0</span></p>
              <!-- APP VERSION: increase the last digit by 1 (up to 9) and update the date/time with every update -->
-             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.2.3 updated on 08-Dec-2026 23:55 Hrs</p>
+             <p id="app-version" class="order-last w-full text-center mt-1 sm:order-none sm:w-auto sm:mt-0 text-xs font-medium text-gray-500 px-2" dir="ltr">Version 3.5.2.8 updated on 17-Dec-2026 01:55 Hrs</p>
              <p class="text-right text-sm font-medium text-gray-600">Total Visits: <span id="visit-count" class="font-bold text-gray-800">0</span></p>
         </div>
 
@@ -805,7 +805,7 @@
     </div>
 
     <script type="module">
-        const APP_BUILD_VERSION = '3.5.2.3'; // keep equal to the app-build-version meta tag and the visible version line
+        const APP_BUILD_VERSION = '3.5.2.8'; // keep equal to the app-build-version meta tag and the visible version line
         (() => {
             const extractVersion = (html) => { const m = html.match(/<meta\s+name="app-build-version"\s+content="([^"]*)"/i); return m ? m[1] : null; };
             const showUpdateBanner = () => { const b = document.getElementById('update-banner'); if (b) b.classList.add('visible'); };
@@ -921,7 +921,7 @@
             "Disability Purchase Value": "معذوری پرچیز ویلیو",
             "Disability Commute": "معذوری کمیوٹ",
             "Pension Details": "پنشن کی تفصیلات",
-            "Commuted Pension": "کمیوٹڈ پنشن",
+            "Commuted Pension": "کمیوٹڈ پنشن", "Commuted Pension 25%": "کمیوٹڈ پنشن 25%", "Net Pension (Before Increases) 75%": "نیٹ پنشن (اضافے سے پہلے) 75%",
             "Commutation Amount": "کمیوٹیشن کی رقم",
             "Commutation Amount (Normal+Disability)": "کمیوٹیشن کی رقم (نارمل+معذوری)",
             "Total Gross Pension (Normal+Disability)": "کل گراس پنشن (نارمل+معذوری)",
@@ -2223,7 +2223,7 @@
                 const familyDobDisplayElement = document.getElementById('family-dob-display');
                 if (familyDobInput.value) { familyDobDisplayElement.innerHTML = `${familyDobFormatted} ${familyAgeString}`; } else { familyDobDisplayElement.textContent = ''; }
 
-                { const dodIn = document.getElementById('date-of-death'); const dodDisp = document.getElementById('date-of-death-display'); if (dodDisp) dodDisp.textContent = (dodIn && dodIn.value) ? formatDateDisplay(parseDate(dodIn.value)) : ''; } document.getElementById('doe-display').textContent = formatDateDisplay(doeDate); document.getElementById('sos-display').textContent = formatDateDisplay(sosDate);
+                { const dIn = document.getElementById('date-of-death'); const nIn = document.getElementById('nature-of-death'); const sIn = document.getElementById('sos'); if (dIn && nIn) { const dur = document.getElementById('family-pension')?.value === 'Yes' && nIn.value === 'During Service'; if (dur) { if (dIn.value !== (sIn?.value || '')) dIn.value = sIn?.value || ''; dIn.dataset.auto = '1'; dIn.readOnly = true; dIn.tabIndex = -1; dIn.style.pointerEvents = 'none'; dIn.style.backgroundColor = '#F3F4F6'; } else if (dIn.dataset.auto === '1') { dIn.dataset.auto = ''; dIn.value = ''; dIn.readOnly = false; dIn.tabIndex = 0; dIn.style.pointerEvents = ''; dIn.style.backgroundColor = ''; } } } { const dodIn = document.getElementById('date-of-death'); const dodDisp = document.getElementById('date-of-death-display'); if (dodDisp) dodDisp.textContent = (dodIn && dodIn.value) ? formatDateDisplay(parseDate(dodIn.value)) : ''; } document.getElementById('doe-display').textContent = formatDateDisplay(doeDate); document.getElementById('sos-display').textContent = formatDateDisplay(sosDate);
 
                 let roundedQS = 0; let ageNextBirthday = 0; let commutationFactor = 0; let restorationDate = null;
                 if (doeDate && sosDate) {
@@ -2231,7 +2231,7 @@
                     if (dobDate) { const sosPlusOneDay = new Date(sosDate); sosPlusOneDay.setUTCDate(sosPlusOneDay.getUTCDate() + 1); const ageAtSOSInYears = (sosPlusOneDay - dobDate) / (1000 * 60 * 60 * 24 * 365.25); ageNextBirthday = Math.ceil(ageAtSOSInYears); currentAgeNextBirthday = ageNextBirthday; }
                     let factorsToUse = null; const policyDate2001 = parseDate('2001-12-01'); const policyDate1986 = parseDate('1986-07-01');
                     if (sosDate >= policyDate2001) factorsToUse = factors_2001_12_01; else if (sosDate >= policyDate1986) factorsToUse = factors_1986_07_01; else factorsToUse = factors_1966_07_01;
-                    commutationFactor = factorsToUse[ageNextBirthday] || 0; const roundedCommutationFactor = Math.round(commutationFactor); 
+                    commutationFactor = factorsToUse[ageNextBirthday] || 0; if (!commutationFactor && ageNextBirthday > 0 && ageNextBirthday < 20 && isFamilyPension && document.getElementById('nature-of-death')?.value === 'During Service') commutationFactor = factorsToUse[20] || 0; const roundedCommutationFactor = Math.round(commutationFactor); 
                     restorationDate = new Date(sosDate); 
                     restorationDate.setUTCFullYear(restorationDate.getUTCFullYear() + roundedCommutationFactor); restorationDate.setUTCDate(restorationDate.getUTCDate() + 1);
                 }
@@ -2239,9 +2239,10 @@
                 let grossPension = 0; let basePension = 0; let totalGrossPension = 0; let netPensionPreIncrease = 0; let commutedPension = 0; let commutationAmount = 0; let finalPensionCurrent = 0; let finalPensionRestored = 0; let tkAllowance = 0; let totalPayableCurrent = 0; let totalPayableRestored = 0;
                 let netValues = { current: [], restored: [], sumIncreasesCurrent: 0, sumIncreasesRestored: 0, tableData: [] };
 
+                const duringSvcDeath = isFamilyPension && document.getElementById('nature-of-death')?.value === 'During Service';
                 if (grossPensionPPO > 0) {
                      grossPension = grossPensionPPO; 
-                     if (isFamilyPension) { grossPension = roundToTwoDecimals(grossPensionPPO * 0.75); }
+                     if (isFamilyPension && !duringSvcDeath) { grossPension = roundToTwoDecimals(grossPensionPPO * 0.75); }
                      
                      let commutedPensionPercentage = 0;
                      const isDuringServiceDeath = isFamilyPension && document.getElementById('nature-of-death')?.value === 'During Service';
@@ -2272,7 +2273,7 @@
                     if (tbody) tbody.innerHTML = '';
                 }
 
-                document.getElementById('qs-output').textContent = yearsText(roundedQS); document.getElementById('age-at-sos-output').textContent = yearsText(ageNextBirthday); document.getElementById('commutation-factor-output').textContent = commutationFactor.toFixed(4); document.getElementById('gross-pension-normal-output').textContent = formatCurrency(grossPension); currentNormalGrossPension = Number(grossPension) || 0; document.getElementById('net-pension-pre-increase-output').textContent = formatCurrency(basePension); document.getElementById('commuted-pension-output').textContent = formatCurrency(commutedPension); currentNormalCommutedPension = Number(commutedPension) || 0; document.getElementById('commutation-amount-output').textContent = formatCurrency(commutationAmount); currentNormalCommutationAmount = Number(commutationAmount) || 0;
+                { const setLbl = (id, en) => { const el = document.getElementById(id); if (!el || el.dataset.cur === en) return; el.dataset.cur = en; el.textContent = en; if (currentLang === 'ur') walkAndTranslate(el); }; setLbl('commuted-pension-label', duringSvcDeath ? 'Commuted Pension 25%' : 'Commuted Pension'); setLbl('net-pension-pre-label', duringSvcDeath ? 'Net Pension (Before Increases) 75%' : 'Net Pension (Before Increases)'); } document.getElementById('qs-output').textContent = yearsText(roundedQS); document.getElementById('age-at-sos-output').textContent = yearsText(ageNextBirthday); document.getElementById('commutation-factor-output').textContent = commutationFactor.toFixed(4); document.getElementById('gross-pension-normal-output').textContent = formatCurrency(grossPension); currentNormalGrossPension = Number(grossPension) || 0; document.getElementById('net-pension-pre-increase-output').textContent = formatCurrency(basePension); document.getElementById('commuted-pension-output').textContent = formatCurrency(commutedPension); currentNormalCommutedPension = Number(commutedPension) || 0; document.getElementById('commutation-amount-output').textContent = formatCurrency(commutationAmount); currentNormalCommutationAmount = Number(commutationAmount) || 0;
                 document.getElementById('pension-pm-current-output').textContent = formatCurrency(finalPensionCurrent, true); document.getElementById('pension-pm-restored-output').textContent = formatCurrency(finalPensionRestored, true); document.getElementById('tk-allowance-current-output').textContent = formatCurrency(tkAllowance);
                 document.getElementById('total-payable-current-output').textContent = formatCurrency(totalPayableCurrent, true); document.getElementById('total-payable-restored-output').textContent = formatCurrency(totalPayableRestored, true);
                 
@@ -2474,6 +2475,7 @@
                 displaytimestamp: `${day}-${month}-${year} ${time}`, triggersource: triggerSource, rank: log_rank, arms: log_arms, name: log_name, pak_no: log_pak_no, cnic: log_cnic, account_no: log_account_no, bank_branch: log_bank_branch, dob_raw: log_dob_raw, doe_raw: log_doe_raw, sos_raw: log_sos_raw, pension_raw: log_pension_raw, tk: log_tk, family: log_family, family_pensioner_name: log_family_name, family_pensioner_cnic: log_family_cnic, relation_with_pensioner: log_family_relation, family_dob_raw: log_family_dob_raw, date_of_death: (familyPensionInput.value === 'Yes' ? (document.getElementById('date-of-death')?.value || null) : null), basic_pay: payVal('basic-pay'), disturbance_pay: payVal('disturbance-pay'), gcb_pay: payVal('gcb-pay'), usual_increment: payVal('usual-increment'), jco_addl_pension: payVal('jco-addl-pension'), medical_board: manualGrossPension ? 'No' : (document.getElementById('medical-board')?.value || 'No'), pension_current: currentCalculatedValues.pensionCurrent, pension_restored: currentCalculatedValues.pensionRestored, restoration_date: currentCalculatedValues.restorationDate, tk_allowance: currentCalculatedValues.tkAllowance 
             };
 
+            { const lr = window.__loadedRec; if (lr && lr.pak === String(log_pak_no) && lr.dob && log_dob_raw && lr.dob !== log_dob_raw) { try { const { data: cd } = await supabaseClient.rpc('change_dob', { p_pak_no: String(log_pak_no), p_old_dob: lr.dob, p_new_dob: log_dob_raw }); if (cd && cd.status === 'ok') lr.dob = log_dob_raw; } catch (e) { } } }
             try {
                 const { error } = await supabaseClient.rpc('save_log', { p_entry: logEntry });
                 if (!error) { fetchLogs(); if (window.__notifyLogsChanged) window.__notifyLogsChanged(); }
@@ -2514,6 +2516,7 @@
 
         function loadLogData(button) {
             const data = button.dataset;
+            window.__loadedRec = { pak: String(data.pakNo || ''), dob: String(data.dob || '') };
             const rankInput = document.getElementById('rank'); const savedRank = data.rank || ''; const armsInput = document.getElementById('arms'); 
             
             if (data.arms) { armsInput.value = data.arms; updateArmsUI(); } else { armsInput.value = 'PAF'; updateArmsUI(); }
@@ -2614,7 +2617,7 @@
                       if (dodForMin) {
                           const eligibleMinYears = Object.keys(minPensionData).map(Number).filter(y => { const it = pensionIncreases.find(i => i.year === y); return it && parseDate(it.from) <= dodForMin; });
                           const onlyMinYear = eligibleMinYears.length ? Math.max(...eligibleMinYears) : null;
-                          if (increaseYear !== onlyMinYear) baseFamilyMin = 0;
+                          { const itY = pensionIncreases.find(i => i.year === increaseYear); const afterDeath = itY && parseDate(itY.from) > dodForMin; if (!afterDeath && increaseYear !== onlyMinYear) baseFamilyMin = 0; }
                       } }
                     if (!familyPensionDobDate || ![2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026].includes(increaseYear)) return baseFamilyMin;
                     const seventyFifthBirthday = new Date(familyPensionDobDate.getFullYear() + 75, familyPensionDobDate.getMonth(), familyPensionDobDate.getDate());
